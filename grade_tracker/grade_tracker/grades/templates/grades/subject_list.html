@@ -1,0 +1,116 @@
+{% extends 'grades/base.html' %}
+{% block title %}Matières{% endblock %}
+
+{% block content %}
+<div class="gt-container">
+  <div class="gt-page-header">
+    <div class="gt-breadcrumb"><a href="{% url 'dashboard' %}">Dashboard</a> <span>/</span> Matières</div>
+    <div class="flex-between">
+      <div>
+        <h1>Mes Matières</h1>
+        <p class="subtitle">// {{ subjects|length }} MATIÈRE{{ subjects|length|pluralize }} TROUVÉE{{ subjects|length|pluralize }}</p>
+      </div>
+      <a href="{% url 'subject_create' %}" class="btn-gt btn-primary">
+        <i class="fa fa-plus"></i> Nouvelle matière
+      </a>
+    </div>
+  </div>
+
+  <!-- Search & Filter -->
+  <form method="get" class="gt-search">
+    <div class="gt-search-input">
+      <i class="fa fa-search search-icon"></i>
+      <input type="text" name="q" value="{{ query }}" placeholder="Rechercher une matière, un code, un professeur...">
+    </div>
+    <select name="semester" class="gt-input" style="max-width:180px; padding:0.65rem 1rem;">
+      <option value="">Tous semestres</option>
+      <option value="1" {% if semester == '1' %}selected{% endif %}>Semestre 1</option>
+      <option value="2" {% if semester == '2' %}selected{% endif %}>Semestre 2</option>
+    </select>
+    <button type="submit" class="btn-gt btn-primary">Filtrer</button>
+    {% if query or semester %}
+    <a href="{% url 'subject_list' %}" class="btn-gt btn-secondary">
+      <i class="fa fa-xmark"></i> Reset
+    </a>
+    {% endif %}
+  </form>
+
+  {% if subjects %}
+  <div class="subjects-grid">
+    {% for subject in subjects %}
+    <div class="gt-card animate-in" style="padding:0; overflow:hidden; cursor:default;">
+      <div class="color-bar" style="background:{{ subject.color }}; position:relative; z-index:1;"></div>
+      <div style="padding:1.5rem;">
+        <div class="subject-card-header">
+          <div style="flex:1; min-width:0;">
+            <div class="subject-name">{{ subject.name }}</div>
+            <div class="subject-code">{{ subject.code|default:"—" }} · Coeff {{ subject.coefficient }}</div>
+          </div>
+          <div style="text-align:right; margin-left:1rem;">
+            {% if subject.get_average %}
+            <div class="subject-avg" style="color:{{ subject.color }}">{{ subject.get_average }}</div>
+            <div style="font-family:var(--font-mono); font-size:0.65rem; color:var(--text-secondary);">/ 20</div>
+            {% else %}
+            <div class="subject-avg" style="color:var(--text-muted); font-size:1.25rem;">—</div>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if subject.get_average %}
+        <div class="progress-bar-wrapper">
+          <div class="progress-bar-fill" style="width:{% widthratio subject.get_average 20 100 %}%; background:{{ subject.color }}"></div>
+        </div>
+        {% endif %}
+
+        <div class="subject-meta">
+          <span class="subject-badge">S{{ subject.semester }}</span>
+          {% if subject.professor %}
+          <span class="subject-badge">{{ subject.professor }}</span>
+          {% endif %}
+          <span class="subject-badge">{{ subject.grades.count }} note{{ subject.grades.count|pluralize }}</span>
+          {% if subject.get_average %}
+          <span class="subject-badge" style="{% if subject.get_average >= 10 %}color:var(--neon-green);border-color:rgba(0,255,136,0.2){% else %}color:var(--neon-pink);border-color:rgba(255,51,102,0.2){% endif %}">
+            {{ subject.get_letter_grade }} · {% if subject.get_average >= 10 %}Admis{% else %}Ajourné{% endif %}
+          </span>
+          {% endif %}
+        </div>
+
+        <!-- Actions -->
+        <div class="flex gap-1 mt-2" style="padding-top:1rem; border-top:1px solid var(--border);">
+          <a href="{% url 'subject_detail' subject.pk %}" class="btn-gt btn-secondary" style="flex:1; justify-content:center; font-size:0.8rem;">
+            <i class="fa fa-eye"></i> Détail
+          </a>
+          <a href="{% url 'grade_create_for_subject' subject.pk %}" class="btn-gt btn-primary" style="font-size:0.8rem; padding:0.5rem 0.75rem;">
+            <i class="fa fa-plus"></i>
+          </a>
+          <a href="{% url 'subject_update' subject.pk %}" class="btn-gt btn-secondary" style="font-size:0.8rem; padding:0.5rem 0.75rem;">
+            <i class="fa fa-pen"></i>
+          </a>
+          <a href="{% url 'subject_delete' subject.pk %}" class="btn-gt btn-danger" style="font-size:0.8rem; padding:0.5rem 0.75rem;">
+            <i class="fa fa-trash"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="gt-card gt-empty">
+    <span class="gt-empty-icon">🔍</span>
+    {% if query %}
+    <h3>Aucun résultat pour « {{ query }} »</h3>
+    <p>Essayez d'autres termes ou réinitialisez la recherche.</p>
+    <a href="{% url 'subject_list' %}" class="btn-gt btn-secondary">Réinitialiser</a>
+    {% else %}
+    <h3>Aucune matière</h3>
+    <p>Commencez par créer votre première matière.</p>
+    <a href="{% url 'subject_create' %}" class="btn-gt btn-primary">
+      <i class="fa fa-plus"></i> Créer une matière
+    </a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

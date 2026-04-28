@@ -1,0 +1,102 @@
+{% extends 'grades/base.html' %}
+{% block title %}Toutes les Notes{% endblock %}
+
+{% block content %}
+<div class="gt-container">
+  <div class="gt-page-header">
+    <div class="gt-breadcrumb"><a href="{% url 'dashboard' %}">Dashboard</a> <span>/</span> Notes</div>
+    <div class="flex-between">
+      <div>
+        <h1>Toutes les Notes</h1>
+        <p class="subtitle">// {{ grades|length }} NOTE{{ grades|length|pluralize }} TROUVÉE{{ grades|length|pluralize }}</p>
+      </div>
+      <a href="{% url 'grade_create' %}" class="btn-gt btn-primary">
+        <i class="fa fa-plus"></i> Nouvelle note
+      </a>
+    </div>
+  </div>
+
+  <!-- Search & Filter -->
+  <form method="get" class="gt-search">
+    <div class="gt-search-input">
+      <i class="fa fa-search search-icon"></i>
+      <input type="text" name="q" value="{{ query }}" placeholder="Rechercher par libellé, matière, remarques...">
+    </div>
+    <select name="type" class="gt-input" style="max-width:200px; padding:0.65rem 1rem;">
+      <option value="">Tous les types</option>
+      {% for val, label in exam_types %}
+      <option value="{{ val }}" {% if exam_type == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn-gt btn-primary">Filtrer</button>
+    {% if query or exam_type %}
+    <a href="{% url 'grade_list' %}" class="btn-gt btn-secondary"><i class="fa fa-xmark"></i> Reset</a>
+    {% endif %}
+  </form>
+
+  {% if grades %}
+  <div class="grade-table-wrapper">
+    <table class="gt-table">
+      <thead>
+        <tr>
+          <th>Matière</th>
+          <th>Libellé</th>
+          <th>Type</th>
+          <th>Note</th>
+          <th>Pondération</th>
+          <th>Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for grade in grades %}
+        <tr class="animate-in">
+          <td>
+            <a href="{% url 'subject_detail' grade.subject.pk %}"
+               style="color:{{ grade.subject.color }}; font-weight:600; text-decoration:none; font-size:0.875rem;">
+              <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:{{ grade.subject.color }}; margin-right:0.4rem; vertical-align:middle;"></span>
+              {{ grade.subject.name }}
+            </a>
+          </td>
+          <td style="font-weight:600;">{{ grade.label }}</td>
+          <td>
+            <span class="exam-type-badge exam-type-{{ grade.exam_type }}">{{ grade.get_exam_type_display }}</span>
+          </td>
+          <td>
+            <div class="grade-pill {{ grade.get_color_class }}">{{ grade.value }}</div>
+          </td>
+          <td style="font-family:var(--font-mono); font-size:0.8rem; color:var(--text-secondary);">×{{ grade.weight }}</td>
+          <td style="font-family:var(--font-mono); font-size:0.8rem; color:var(--text-secondary);">{{ grade.date|date:"d/m/Y" }}</td>
+          <td>
+            <div class="flex gap-1">
+              <a href="{% url 'grade_update' grade.pk %}" class="btn-gt btn-secondary btn-icon" title="Modifier">
+                <i class="fa fa-pen fa-xs"></i>
+              </a>
+              <a href="{% url 'grade_delete' grade.pk %}" class="btn-gt btn-danger btn-icon" title="Supprimer">
+                <i class="fa fa-trash fa-xs"></i>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="gt-card gt-empty">
+    <span class="gt-empty-icon">🔍</span>
+    {% if query or exam_type %}
+    <h3>Aucun résultat</h3>
+    <p>Essayez d'autres termes de recherche.</p>
+    <a href="{% url 'grade_list' %}" class="btn-gt btn-secondary">Réinitialiser</a>
+    {% else %}
+    <h3>Aucune note enregistrée</h3>
+    <p>Ajoutez votre première note pour commencer le suivi.</p>
+    <a href="{% url 'grade_create' %}" class="btn-gt btn-primary">
+      <i class="fa fa-plus"></i> Ajouter une note
+    </a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

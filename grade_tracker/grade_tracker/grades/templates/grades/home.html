@@ -1,0 +1,124 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GradeTracker — Academic Mission Control</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="{% static 'grades/css/style.css' %}" rel="stylesheet">
+  <style>
+    .floating-card {
+      position: absolute;
+      background: rgba(13, 20, 30, 0.9);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+      backdrop-filter: blur(20px);
+      font-size: 0.8rem;
+      pointer-events: none;
+    }
+    .fc-1 {
+      top: 20%; left: 5%;
+      animation: float1 6s ease-in-out infinite;
+    }
+    .fc-2 {
+      top: 60%; right: 5%;
+      animation: float2 8s ease-in-out infinite;
+    }
+    .fc-3 {
+      bottom: 15%; left: 8%;
+      animation: float1 7s ease-in-out infinite reverse;
+    }
+    @keyframes float1 {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-15px); }
+    }
+    @keyframes float2 {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(12px); }
+    }
+    .fc-grade { font-family: 'Space Mono', monospace; }
+    .fc-label { color: #6b7280; font-size: 0.7rem; margin-bottom: 0.3rem; }
+    .fc-value { color: #00ff88; font-size: 1.25rem; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <div class="hero-bg-glow"></div>
+
+    <!-- Floating decorative cards -->
+    <div class="floating-card fc-1 d-none d-xl-block">
+      <div class="fc-label fc-grade">MOYENNE GÉNÉRALE</div>
+      <div class="fc-value fc-grade">15.75 / 20</div>
+    </div>
+
+    <div class="floating-card fc-2 d-none d-xl-block">
+      <div class="fc-label fc-grade">STATUT</div>
+      <div class="fc-grade" style="color:#00ff88; font-weight:700; font-size:0.9rem;">
+        <i class="fa fa-circle-check"></i> ADMIS
+      </div>
+    </div>
+
+    <div class="floating-card fc-3 d-none d-xl-block">
+      <div class="fc-label fc-grade">DERNIÈRE NOTE</div>
+      <div class="fc-grade" style="color:#00d4ff; font-weight:700;">
+        DS Algo — <span style="color:#fff">18 / 20</span>
+      </div>
+    </div>
+
+    <!-- Main hero content -->
+    <div class="hero-content">
+      <div class="hero-chip">
+        <span class="logo-dot" style="width:6px;height:6px;background:#00ff88;border-radius:50%;display:inline-block;animation:pulse-dot 2s ease-in-out infinite;"></span>
+        Academic Mission Control
+      </div>
+
+      <h1 class="hero-title">
+        Piloter ses<br>
+        <span class="accent">notes</span> avec<br>
+        précision.
+      </h1>
+
+      <p class="hero-desc">
+        Un tableau de bord intelligent pour suivre vos matières, analyser vos performances et ne jamais perdre le fil de votre parcours académique.
+      </p>
+
+      <div class="hero-cta">
+        <a href="{% url 'register' %}" class="btn-gt btn-primary" style="font-size:1rem; padding:0.75rem 2rem;">
+          <i class="fa fa-rocket"></i>
+          Commencer gratuitement
+        </a>
+        <a href="{% url 'login' %}" class="btn-gt btn-secondary" style="font-size:1rem; padding:0.75rem 2rem;">
+          Se connecter
+          <i class="fa fa-arrow-right"></i>
+        </a>
+      </div>
+
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-value">CRUD</div>
+          <div class="hero-stat-label">Opérations</div>
+        </div>
+        <div>
+          <div class="hero-stat-value">MVT</div>
+          <div class="hero-stat-label">Architecture</div>
+        </div>
+        <div>
+          <div class="hero-stat-value">100%</div>
+          <div class="hero-stat-label">Fonctionnel</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.6); }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+{% extends 'grades/base.html' %}
+{% block title %}{{ action }} une note{% endblock %}
+
+{% block content %}
+<div class="gt-container">
+  <div class="gt-breadcrumb">
+    <a href="{% url 'dashboard' %}">Dashboard</a>
+    <span>/</span>
+    <a href="{% url 'grade_list' %}">Notes</a>
+    <span>/</span>
+    {{ action }}
+  </div>
+
+  <div class="gt-page-header">
+    <h1>{{ action }} une note</h1>
+    <p class="subtitle">// SAISIE DE RÉSULTAT ACADÉMIQUE</p>
+  </div>
+
+  <form method="post" class="gt-form animate-in">
+    {% csrf_token %}
+
+    <div class="form-group">
+      <label class="form-label">Matière *</label>
+      {{ form.subject }}
+      {% if form.subject.errors %}
+      <div class="form-error"><i class="fa fa-triangle-exclamation"></i> {{ form.subject.errors.0 }}</div>
+      {% endif %}
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+      <div class="form-group">
+        <label class="form-label">Type d'évaluation *</label>
+        {{ form.exam_type }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date *</label>
+        {{ form.date }}
+        {% if form.date.errors %}
+        <div class="form-error">{{ form.date.errors.0 }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Libellé *</label>
+      {{ form.label }}
+      {% if form.label.errors %}
+      <div class="form-error"><i class="fa fa-triangle-exclamation"></i> {{ form.label.errors.0 }}</div>
+      {% endif %}
+    </div>
+
+    <div style="display:grid; grid-template-columns:2fr 1fr; gap:1rem;">
+      <div class="form-group">
+        <label class="form-label">Note (sur 20) *</label>
+        {{ form.value }}
+        {% if form.value.errors %}
+        <div class="form-error">{{ form.value.errors.0 }}</div>
+        {% endif %}
+        <!-- Live note preview -->
+        <div id="note-preview" style="margin-top:0.75rem; display:none;">
+          <div style="display:flex; align-items:center; gap:0.75rem;">
+            <div id="note-pill" class="grade-pill" style="width:auto; padding:0 1rem;">—</div>
+            <div class="progress-bar-wrapper" style="flex:1;">
+              <div id="note-bar" class="progress-bar-fill" style="width:0%; background:var(--neon-green);"></div>
+            </div>
+            <span id="note-pct" style="font-family:var(--font-mono); font-size:0.8rem; color:var(--text-secondary);">0%</span>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Pondération *</label>
+        {{ form.weight }}
+        {% if form.weight.errors %}
+        <div class="form-error">{{ form.weight.errors.0 }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Remarques <span style="font-weight:400; text-transform:none; letter-spacing:0;">(optionnel)</span></label>
+      {{ form.notes }}
+    </div>
+
+    <div class="flex gap-2" style="margin-top:2rem; padding-top:1.5rem; border-top:1px solid var(--border);">
+      <button type="submit" class="btn-gt btn-primary" style="flex:1; justify-content:center;">
+        <i class="fa fa-{% if action == 'Ajouter' %}plus{% else %}check{% endif %}"></i>
+        {{ action }} la note
+      </button>
+      <a href="{% if grade %}{% url 'subject_detail' grade.subject.pk %}{% else %}{% url 'grade_list' %}{% endif %}" class="btn-gt btn-secondary">
+        Annuler
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const valueInput = document.getElementById('id_value');
+  const preview = document.getElementById('note-preview');
+  const pill = document.getElementById('note-pill');
+  const bar = document.getElementById('note-bar');
+  const pct = document.getElementById('note-pct');
+
+  function updatePreview() {
+    const val = parseFloat(valueInput.value);
+    if (isNaN(val) || valueInput.value === '') { preview.style.display = 'none'; return; }
+    preview.style.display = 'block';
+    const clamped = Math.min(20, Math.max(0, val));
+    const percent = (clamped / 20) * 100;
+    pill.textContent = clamped.toFixed(2);
+    bar.style.width = percent + '%';
+    pct.textContent = percent.toFixed(1) + '%';
+    // Color
+    let color, cls;
+    if (clamped >= 16) { color = '#00ff88'; cls = 'excellent'; }
+    else if (clamped >= 14) { color = '#00d4ff'; cls = 'good'; }
+    else if (clamped >= 10) { color = '#fbbf24'; cls = 'average'; }
+    else { color = '#ff3366'; cls = 'poor'; }
+    bar.style.background = color;
+    pill.className = 'grade-pill ' + cls;
+    pill.style.width = 'auto';
+    pill.style.padding = '0 1rem';
+  }
+
+  if (valueInput) {
+    valueInput.addEventListener('input', updatePreview);
+    updatePreview();
+  }
+</script>
+{% endblock %}

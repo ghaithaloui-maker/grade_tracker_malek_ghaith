@@ -1,0 +1,227 @@
+{% extends 'grades/base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="gt-container">
+
+  <!-- Header -->
+  <div class="gt-page-header">
+    <h1>Bonjour, {{ user.first_name|default:user.username }} 👋</h1>
+    <p class="subtitle">// ACADEMIC MISSION CONTROL — VUE D'ENSEMBLE</p>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="stats-grid">
+    <div class="stat-card animate-in" style="--accent-color: var(--neon-green)">
+      <div class="stat-label">Moyenne générale</div>
+      <div class="stat-value">
+        {% if overall_avg %}
+          {{ overall_avg }}<span class="stat-unit">/20</span>
+        {% else %}
+          <span style="font-size:1.5rem; color:var(--text-secondary)">N/A</span>
+        {% endif %}
+      </div>
+      <span class="stat-icon">📊</span>
+    </div>
+
+    <div class="stat-card animate-in" style="--accent-color: var(--neon-cyan)">
+      <div class="stat-label">Matières</div>
+      <div class="stat-value">{{ total_subjects }}</div>
+      <span class="stat-icon">📚</span>
+    </div>
+
+    <div class="stat-card animate-in" style="--accent-color: var(--neon-green)">
+      <div class="stat-label">Admis</div>
+      <div class="stat-value" style="color:var(--neon-green)">{{ passing }}</div>
+      <span class="stat-icon">✅</span>
+    </div>
+
+    <div class="stat-card animate-in" style="--accent-color: var(--neon-pink)">
+      <div class="stat-label">En difficulté</div>
+      <div class="stat-value" style="color:var(--neon-pink)">{{ failing }}</div>
+      <span class="stat-icon">⚠️</span>
+    </div>
+
+    <div class="stat-card animate-in" style="--accent-color: var(--neon-violet)">
+      <div class="stat-label">Notes enregistrées</div>
+      <div class="stat-value">{{ total_grades }}</div>
+      <span class="stat-icon">📝</span>
+    </div>
+  </div>
+
+  <!-- Dashboard Grid -->
+  <div class="dashboard-grid">
+
+    <!-- Left: Subjects Overview -->
+    <div>
+      <div class="flex-between mb-3">
+        <div class="section-title" style="flex:1">Mes Matières</div>
+        <div class="flex gap-1 ms-3">
+          <a href="{% url 'subject_create' %}" class="btn-gt btn-primary" style="font-size:0.8rem; padding:0.45rem 0.9rem;">
+            <i class="fa fa-plus"></i> Ajouter
+          </a>
+          <a href="{% url 'subject_list' %}" class="btn-gt btn-secondary" style="font-size:0.8rem; padding:0.45rem 0.9rem;">
+            Voir tout
+          </a>
+        </div>
+      </div>
+
+      {% if subjects %}
+      <div class="subjects-grid">
+        {% for subject in subjects %}
+        <a href="{% url 'subject_detail' subject.pk %}" class="subject-card animate-in">
+          <div class="color-bar" style="background:{{ subject.color }}"></div>
+
+          <div class="subject-card-header">
+            <div>
+              <div class="subject-name">{{ subject.name }}</div>
+              <div class="subject-code">{{ subject.code|default:"—" }} · Coeff {{ subject.coefficient }}</div>
+            </div>
+            <div style="text-align:right">
+              {% if subject.get_average %}
+              <div class="subject-avg status-{% if subject.get_average >= 10 %}pass{% else %}fail{% endif %}" style="color:{{ subject.color }}">
+                {{ subject.get_average }}
+              </div>
+              <div style="font-family:var(--font-mono); font-size:0.65rem; color:var(--text-secondary);">/ 20</div>
+              {% else %}
+              <div class="subject-avg" style="color:var(--text-muted); font-size:1.25rem;">—</div>
+              {% endif %}
+            </div>
+          </div>
+
+          {% if subject.get_average %}
+          <div class="progress-bar-wrapper">
+            <div class="progress-bar-fill" style="width:{% widthratio subject.get_average 20 100 %}%; background:{{ subject.color }}"></div>
+          </div>
+          {% endif %}
+
+          <div class="subject-meta">
+            <span class="subject-badge">
+              <i class="fa fa-calendar-days fa-xs"></i> S{{ subject.semester }}
+            </span>
+            {% if subject.professor %}
+            <span class="subject-badge">
+              <i class="fa fa-chalkboard-user fa-xs"></i> {{ subject.professor }}
+            </span>
+            {% endif %}
+            <span class="subject-badge">
+              {{ subject.grades.count }} note{{ subject.grades.count|pluralize }}
+            </span>
+            {% if subject.get_average %}
+            <span class="subject-badge" style="{% if subject.get_average >= 10 %}color:var(--neon-green);border-color:rgba(0,255,136,0.2){% else %}color:var(--neon-pink);border-color:rgba(255,51,102,0.2){% endif %}">
+              {{ subject.get_letter_grade }}
+            </span>
+            {% endif %}
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="gt-card gt-empty">
+        <span class="gt-empty-icon">📚</span>
+        <h3>Aucune matière</h3>
+        <p>Commencez par ajouter vos matières pour suivre vos notes.</p>
+        <a href="{% url 'subject_create' %}" class="btn-gt btn-primary">
+          <i class="fa fa-plus"></i> Première matière
+        </a>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Right: Sidebar -->
+    <div>
+
+      <!-- Overall Average Ring -->
+      {% if overall_avg %}
+      <div class="gt-card mb-3 animate-in">
+        <div class="avg-ring-container">
+          <div class="avg-ring">
+            <svg viewBox="0 0 140 140" width="140" height="140">
+              <!-- Background ring -->
+              <circle cx="70" cy="70" r="58" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="10"/>
+              <!-- Progress ring -->
+              <circle
+                cx="70" cy="70" r="58"
+                fill="none"
+                stroke="{% if overall_avg >= 14 %}#00ff88{% elif overall_avg >= 10 %}#fbbf24{% else %}#ff3366{% endif %}"
+                stroke-width="10"
+                stroke-linecap="round"
+                stroke-dasharray="364.4"
+                stroke-dashoffset="{{ overall_avg|floatformat:0 }}"
+                id="avg-ring-circle"
+                style="filter: drop-shadow(0 0 8px {% if overall_avg >= 14 %}rgba(0,255,136,0.5){% elif overall_avg >= 10 %}rgba(251,191,36,0.5){% else %}rgba(255,51,102,0.5){% endif %});"
+              />
+            </svg>
+            <div class="avg-ring-text">
+              <div class="avg-ring-value">{{ overall_avg }}</div>
+              <div class="avg-ring-label">/ 20</div>
+            </div>
+          </div>
+          <p style="font-family:var(--font-mono); font-size:0.7rem; color:var(--text-secondary); margin-top:1rem; letter-spacing:0.08em;">
+            MOYENNE GÉNÉRALE PONDÉRÉE
+          </p>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Recent Grades -->
+      <div class="gt-card animate-in">
+        <div class="flex-between mb-3">
+          <span class="section-title" style="font-size:0.95rem; margin-bottom:0">Notes récentes</span>
+          <a href="{% url 'grade_list' %}" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--neon-green); text-decoration:none;">TOUT VOIR →</a>
+        </div>
+
+        {% if recent_grades %}
+        <div style="display:flex; flex-direction:column; gap:0.75rem;">
+          {% for grade in recent_grades %}
+          <div style="display:flex; align-items:center; justify-content:space-between; padding:0.6rem 0; border-bottom:1px solid var(--border);">
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:0.85rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                {{ grade.label }}
+              </div>
+              <div style="font-family:var(--font-mono); font-size:0.68rem; color:var(--text-secondary); margin-top:0.15rem;">
+                {{ grade.subject.name }} · {{ grade.date|date:"d/m/Y" }}
+              </div>
+            </div>
+            <div class="grade-pill {{ grade.get_color_class }}" style="margin-left:0.75rem;">
+              {{ grade.value }}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted" style="text-align:center; padding:1.5rem 0;">Aucune note enregistrée</p>
+        {% endif %}
+
+        <div class="mt-2">
+          <a href="{% url 'grade_create' %}" class="btn-gt btn-primary w-full" style="justify-content:center;">
+            <i class="fa fa-plus"></i> Ajouter une note
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Animate progress ring on load
+  document.addEventListener('DOMContentLoaded', () => {
+    const circle = document.getElementById('avg-ring-circle');
+    if (circle) {
+      const avg = {{ overall_avg|default:0 }};
+      const circumference = 2 * Math.PI * 58;
+      const offset = circumference - (avg / 20) * circumference;
+      circle.style.strokeDasharray = circumference;
+      circle.style.strokeDashoffset = circumference;
+      circle.style.transition = 'stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1) 0.3s';
+      setTimeout(() => {
+        circle.style.strokeDashoffset = offset;
+      }, 100);
+    }
+  });
+</script>
+{% endblock %}

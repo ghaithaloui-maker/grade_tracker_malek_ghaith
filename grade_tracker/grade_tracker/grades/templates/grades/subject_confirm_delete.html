@@ -1,0 +1,39 @@
+{% extends 'grades/base.html' %}
+{% block title %}Supprimer {{ subject.name }}{% endblock %}
+
+{% block content %}
+<div class="gt-container">
+  <div class="gt-card delete-card animate-in">
+    <span class="delete-icon">⚠️</span>
+    <h2 style="font-family:var(--font-display); font-size:1.75rem; font-weight:800; margin-bottom:0.75rem;">
+      Supprimer cette matière ?
+    </h2>
+    <p style="color:var(--text-secondary); margin-bottom:0.5rem;">
+      Vous êtes sur le point de supprimer
+    </p>
+    <div style="background:rgba(255,51,102,0.08); border:1px solid rgba(255,51,102,0.2); border-radius:10px; padding:1rem; margin:1.5rem 0;">
+      <div style="font-family:var(--font-display); font-size:1.25rem; font-weight:700; color:var(--neon-pink);">
+        {{ subject.name }}
+      </div>
+      <div style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-secondary); margin-top:0.3rem;">
+        {{ subject.grades.count }} note{{ subject.grades.count|pluralize }} associée{{ subject.grades.count|pluralize }}
+      </div>
+    </div>
+    <p style="color:var(--neon-pink); font-size:0.875rem; margin-bottom:2rem;">
+      <i class="fa fa-triangle-exclamation"></i>
+      Cette action est irréversible. Toutes les notes associées seront également supprimées.
+    </p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="flex gap-2" style="justify-content:center;">
+        <button type="submit" class="btn-gt btn-danger" style="padding:0.7rem 2rem;">
+          <i class="fa fa-trash"></i> Oui, supprimer
+        </button>
+        <a href="{% url 'subject_list' %}" class="btn-gt btn-secondary" style="padding:0.7rem 2rem;">
+          Annuler
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
